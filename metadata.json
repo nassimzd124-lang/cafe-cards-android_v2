@@ -1,0 +1,6 @@
+{
+  "name": "أوراق المقهى",
+  "description": "لعبة أوراق المقهى التفاعلية ثلاثية الأبعاد مع أوضاع اللعب أوفلاين وWi-Fi محلي وأونلاين عبر الإنترنت",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

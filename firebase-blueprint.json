@@ -1,0 +1,280 @@
+{
+  "entities": {
+    "Room": {
+      "title": "Room",
+      "description": "Online multiplayer game room for Awraq Al-Maqha",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Short uppercase room invite code (4-10 alphanumeric characters)"
+        },
+        "hostUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the room host"
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Bounded list (max 4) of Firebase Auth UIDs participating in the room"
+        },
+        "maxPlayers": {
+          "type": "integer",
+          "description": "Maximum number of seats (2, 3, or 4)"
+        },
+        "groupMode": {
+          "type": "string",
+          "enum": ["TWO", "THREE", "FOUR", "TEAMS"],
+          "description": "Game group layout mode"
+        },
+        "handSize": {
+          "type": "integer",
+          "enum": [6, 8, 12],
+          "description": "Number of cards per hand"
+        },
+        "totalRounds": {
+          "type": "integer",
+          "description": "Total rounds (0 for open/unlimited, or 4..12)"
+        },
+        "carryRule": {
+          "type": "string",
+          "enum": ["ACCUMULATE", "SPLIT", "RESET"],
+          "description": "Tie pot handling rule"
+        },
+        "controlPolicy": {
+          "type": "string",
+          "enum": ["HOST", "VOTE"],
+          "description": "Who can trigger showdown reveal and next round"
+        },
+        "roundNumber": {
+          "type": "integer",
+          "description": "Current 1-indexed round number"
+        },
+        "potCount": {
+          "type": "integer",
+          "description": "Accumulated reserved points from ties"
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["WAITING", "PLAYING", "REVEALED", "FINISHED"],
+          "description": "Current room phase"
+        },
+        "revealVotes": {
+          "type": "array",
+          "description": "UIDs voting to reveal current showdown (max 4)"
+        },
+        "nextVotes": {
+          "type": "array",
+          "description": "UIDs voting to advance to next round (max 4)"
+        },
+        "winnerSlot": {
+          "type": "integer",
+          "description": "Winning slot or team index (-1 if tie or undecided)"
+        },
+        "lastResultTitle": {
+          "type": "string",
+          "description": "Arabic summary title for the latest showdown"
+        },
+        "lastResultDetail": {
+          "type": "string",
+          "description": "Arabic breakdown detail for the latest showdown"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "code",
+        "hostUid",
+        "memberUids",
+        "maxPlayers",
+        "groupMode",
+        "handSize",
+        "totalRounds",
+        "carryRule",
+        "controlPolicy",
+        "roundNumber",
+        "potCount",
+        "phase",
+        "revealVotes",
+        "nextVotes",
+        "winnerSlot",
+        "lastResultTitle",
+        "lastResultDetail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Public seat state inside an online room (opponents never see hidden card values before reveal)",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Player Firebase Auth UID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player visible name"
+        },
+        "slot": {
+          "type": "integer",
+          "description": "Seat index (0..3)"
+        },
+        "team": {
+          "type": "integer",
+          "description": "Team index (0 or 1)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["WAITING", "DRAWN", "FLIPPED", "READY"],
+          "description": "Public action indicator"
+        },
+        "handRemaining": {
+          "type": "integer",
+          "description": "Remaining cards in player's hand"
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total won points/rounds"
+        },
+        "flipped": {
+          "type": "boolean",
+          "description": "Whether the player flipped their card locally"
+        },
+        "revealedCard": {
+          "type": "integer",
+          "description": "0 while hidden during play, 1..13 once showdown is revealed"
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Denormalized list of room member UIDs for fast subcollection reads"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "slot",
+        "team",
+        "status",
+        "handRemaining",
+        "wins",
+        "flipped",
+        "revealedCard",
+        "memberUids",
+        "updatedAt"
+      ]
+    },
+    "PrivateHand": {
+      "title": "PrivateHand",
+      "description": "Owner-only secret card state so opponents cannot read hidden cards prior to showdown",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "currentCard": {
+          "type": "integer",
+          "description": "Active card value (0..13)"
+        },
+        "flipped": {
+          "type": "boolean",
+          "description": "Whether the owner has flipped the card face-up"
+        },
+        "deckValues": {
+          "type": "array",
+          "description": "Remaining integer card values (max 12)"
+        },
+        "roundNumber": {
+          "type": "integer",
+          "description": "Round number this secret hand belongs to"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "uid",
+        "currentCard",
+        "flipped",
+        "deckValues",
+        "roundNumber",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Per-user completed online match history item",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "roomCode": {
+          "type": "string",
+          "description": "Room code played"
+        },
+        "groupMode": {
+          "type": "string",
+          "enum": ["TWO", "THREE", "FOUR", "TEAMS"],
+          "description": "Group mode used"
+        },
+        "winnerLabel": {
+          "type": "string",
+          "description": "Arabic label of match winner"
+        },
+        "roundsPlayed": {
+          "type": "integer",
+          "description": "Total rounds completed"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written with FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "roomCode",
+        "groupMode",
+        "winnerLabel",
+        "roundsPlayed",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Shared multiplayer game room keyed by uppercase invite code"
+    },
+    "/rooms/{roomCode}/players/{playerUid}": {
+      "schema": { "$ref": "#/entities/RoomPlayer" },
+      "description": "Public seat state and post-reveal card value for each participant"
+    },
+    "/rooms/{roomCode}/privateHands/{playerUid}": {
+      "schema": { "$ref": "#/entities/PrivateHand" },
+      "description": "Strictly owner-only secret active card and remaining deck"
+    },
+    "/users/{userId}/matchHistory/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "User-isolated archive of finished online matches"
+    }
+  }
+}

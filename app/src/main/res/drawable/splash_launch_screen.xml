@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_emerald" />
+    <item
+        android:width="156dp"
+        android:height="156dp"
+        android:drawable="@drawable/ic_custom_logo"
+        android:gravity="center" />
+</layer-list>
